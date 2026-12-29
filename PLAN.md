@@ -12,9 +12,12 @@ Branch `chore/final-cleanup`, from `origin/main`. One commit per step, then a PR
 - Billing routes, `/payment` and `/completion` screens, checkout forms, Stripe packages and keys.
 - Keep the pricing cards and your Stripe links.
 
-## 3. Remove legacy readings and consultations (B6, B7, B13)
-- `/api/readings/pending`, the pending and own-readings lists, the "new reading" screen and `POST /api/readings`.
-- `models/Consultation.js`. Database records are left untouched.
+## 3. Remove all readings and consultations code (B6, B7, B13, B15)
+- Every `/api/readings` route, `/api/document_upload`, the `Reading` and `Consultation` models.
+- All reading screens, the reducer, links to `/readings`, and the readings lookup in the users list.
+- `/users/dashboard`: nothing links to it and only the profile would remain, so it goes too.
+- Keep PDF upload for later: `/documents`, `/api/pdf_document_upload`, the `Document` model.
+- Update the security tests that call removed routes. Database records and stored files are left untouched.
 
 ## 4. Small fixes
 - A failed audio conversion returns an error (B9); French stress feedback loads French (B10).
@@ -30,7 +33,7 @@ Branch `chore/final-cleanup`, from `origin/main`. One commit per step, then a PR
 - `npm test` and `npm run test:limits` after each step; client build after steps 2 and 3.
 - By hand: home page payment links, admin screens, one recording with stress feedback.
 
-## Decisions for you
-- Do you still use the admin view of a user's readings and its PDF upload? Plan keeps them.
-- Exercise generation (B3, B4) is switched off: fix later, or remove? Plan leaves it.
-- The unused second stress analyser in `stress_engine/src/`: plan leaves it.
+## Not in this round
+- Finishing PDF upload.
+- Exercise generation: on hold until its issues are fixed (B3, B4 and a look at the rest before going live).
+- Comparing `stress_engine/src/` with the engine in use; both stay until then.
