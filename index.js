@@ -59,7 +59,7 @@ import starReviewRoutes from "./routes/starReviewRoutes.js";
 import audioRoutes from "./routes/audioRoutes.js";
 import scriptRoutes from "./routes/scriptRoutes.js";
 import grammarTopicsRoutes from "./routes/grammarTopicsRoutes.js";
-import exerciceRoutes from "./routes/exerciceRoutes.js";
+// Exercise generation is on hold: mount routes/exerciceRoutes.js once it is fixed.
 import settingsRoutes from "./routes/settingsRoutes.js";
 import videoRoutes from "./routes/videoRoutes.js"; // Import video routes to register them with the app
 
@@ -107,7 +107,6 @@ app.use(passport.session());
   audioRoutes,
   scriptRoutes,
   grammarTopicsRoutes,
-  exerciceRoutes,
   settingsRoutes,
   videoRoutes, // Add video routes to the list of routes to be mounted
 ].forEach((route) => route(app));
