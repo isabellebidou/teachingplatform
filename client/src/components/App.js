@@ -28,6 +28,7 @@ import FaqForm from "./faqs/FaqForm";
 import LegalNotice from "./LegalNotice";
 import MentionsLegales from "./MentionsLegales";
 import ProtectedRoute from "./ProtectedRoute";
+import RestrictedRoute from "./RestrictedRoute";
 import TopicsDashboard from "./topics/TopicsDashboard";
 import SyllableStressPage from "./SyllableStress";
 import ArticlePage from "./articles/ArticlePage";
@@ -65,19 +66,19 @@ function App({ fetchUser, fetchCookieValue }) {
         <ProtectedRoute exact path="/dashboard" component={UserDashboard} />
         <ProtectedRoute exact path="/board" component={UserBoard} />
         <Route exact path="/exercice" component={UserExercice} />
-        <ProtectedRoute exact path="/documents" component={UserDocuments} />
+        <RestrictedRoute exact path="/documents" component={UserDocuments} />
         <ProtectedRoute exact path="/readings/new" component={ReadingNew} />
         <ProtectedRoute exact path="/userdata/new" component={UserDataFormNew} />
         <ProtectedRoute exact path="/userdata" component={UserData} />
         <ProtectedRoute exact path="/userdata/edit" component={UserDataFormEdit} />
 
-        <ProtectedRoute exact path="/users/dashboard" component={SelectedUserDashboard} />
+        <RestrictedRoute exact path="/users/dashboard" component={SelectedUserDashboard} />
         <Route exact path="/topics" component={TopicsDashboard} />
         <Route exact path="/stress" component={SyllableStressPage} />
-        <Route exact path="/users" component={AdminDashboard} />
+        <RestrictedRoute exact path="/users" component={AdminDashboard} />
         <Route exact path="/faq/list" component={FaqList} />
-        <Route exact path="/faq/add" component={FaqForm} />
-        <Route exact path="/admin" component={AdminDashboard} />
+        <RestrictedRoute exact path="/faq/add" component={FaqForm} />
+        <RestrictedRoute exact path="/admin" component={AdminDashboard} />
         <Route exact path="/mentionslegales" component={MentionsLegales} />
         <Route exact path="/legalnotice" component={LegalNotice} />
 
