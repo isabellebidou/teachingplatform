@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { connect } from "react-redux"
 import { fetchUsers } from "../../actions"
 import CollapsibleFieldset from "../CollapsibleFieldset"
+import axios from "axios"
 
 
 const UserList = ({ users, fetchUsers }) => {
@@ -27,17 +28,7 @@ const UserList = ({ users, fetchUsers }) => {
     if (!changes) return
 
     try {
-      const response = await fetch(`/api/users/${userId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(changes),
-      })
-
-      if (!response.ok) {
-        throw new Error("Failed to update user")
-      }
+      await axios.put(`/api/users/${userId}`, changes)
 
       // Remove the local edits after successful save
       setEditedUsers((prev) => {

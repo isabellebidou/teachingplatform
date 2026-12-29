@@ -1,93 +1,100 @@
-
-import { useState, useEffect } from "react";
-import {  logError } from "../utils/utils";
+import { useState } from "react";
 import axios from "axios";
 
-//https://www.youtube.com/watch?v=McF22__Jz_I&t=372s&ab_channel=V%E1%BB%89%C4%90%E1%BA%B7ng
-//https://codesandbox.io/s/comment-product-yelj6?file=/package.json
 function UploadPdfDocument() {
-    const [document, setDocument] = useState('');
-    const [visibility, setVisibility] = useState("hidden");
-    const handleDocument = (event) => {
-      const selectedFile = event.target.files[0];
-      if (selectedFile) {
-        setDocument(selectedFile);
-      }
-    };
-  const handleSubmit = async (event) => {
-    event.preventDefault()
-    const formData = new FormData();
-    formData.append("document", document);
-    try {
-      await axios({
-        method: "post",
-        url: "/api/pdf_document_upload",
-        data: formData,
-      }).then(function (response) {
-        // handle success
-        setDocument('');
-        handleClose();
+  const [selectedDocument, setSelectedDocument] = useState(null);
+  const [visibility, setVisibility] = useState("hidden");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
 
-      }).catch(function (error) {
-        // handle error
-        logError(error);
-      })
-        .finally(function () {
-          // always executed
-        });
+  const handleDocument = (event) => {
+    setSelectedDocument(event.target.files?.[0] || null);
+    setUploadError("");
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!selectedDocument || uploading) return;
+
+    const formData = new FormData();
+    formData.append("document", selectedDocument);
+    setUploading(true);
+    setUploadError("");
+
+    try {
+      await axios.post("/api/pdf_document_upload", formData);
+      setSelectedDocument(null);
+      handleClose();
     } catch (error) {
-      logError(error)
+      setUploadError(error.response?.data?.error || "Could not upload the PDF.");
+    } finally {
+      setUploading(false);
     }
-  }
+  };
 
   const toggleVisibility = () => {
-    setVisibility(visibility === 'visible' ? 'hidden' : 'visible');
-    const toggleUploadDiv = document.getElementById('toggleRightUploadDiv');
+    setVisibility((current) => (current === "visible" ? "hidden" : "visible"));
+    const toggleUploadDiv = window.document.getElementById("toggleRightUploadDiv");
     if (toggleUploadDiv) {
-      toggleUploadDiv.style.visibility = toggleUploadDiv.style.visibility === 'visible' ? 'hidden' : 'visible';
+      toggleUploadDiv.style.visibility =
+        toggleUploadDiv.style.visibility === "visible" ? "hidden" : "visible";
     }
-  }
+  };
+
   const handleClose = () => {
-    setVisibility('hidden');
-    const toggleUploadDiv = document.getElementById('toggleRightUploadDiv');
-    if (toggleUploadDiv) {
-      toggleUploadDiv.style.visibility = 'visible';
-    }
-  }
-
-  const renderStarReviewDiv = () => {
-    return (
-      <div className="StarRating" style={{ visibility }} >
-        <div className="popup">
-          <div className="content">
-            <div className="product">
-            </div>
-            <div>
-              <span style={{ visibility }} className="closePopupWindow" onClick={handleClose}>x</span>
-              <h1>upload document</h1>
-             
-              <input type="file" name="document" id="document" onChange={handleDocument} />
-
-
-            </div>
-            
-            <button id="reviewbutton"   className={` ${!document && "disabled"} ` } onClick={handleSubmit}disabled={!document}>Submit</button>
-          </div>
-        </div>
-
-      </div>
-    )
-  }
+    setVisibility("hidden");
+    const toggleUploadDiv = window.document.getElementById("toggleRightUploadDiv");
+    if (toggleUploadDiv) toggleUploadDiv.style.visibility = "visible";
+  };
 
   return (
     <>
-      {renderStarReviewDiv()}
-      <button id="toggleRightUploadDiv" className="actionupload" onClick={toggleVisibility}>upload document</button>
+      <div className="StarRating" style={{ visibility }}>
+        <div className="popup">
+          <div className="content">
+            <div className="product" />
+            <div>
+              <button
+                type="button"
+                style={{ visibility }}
+                className="closePopupWindow"
+                onClick={handleClose}
+                aria-label="Close upload"
+              >
+                x
+              </button>
+              <h1>Upload document</h1>
+              <input
+                type="file"
+                name="document"
+                id="document"
+                accept="application/pdf,.pdf"
+                onChange={handleDocument}
+              />
+              {uploadError && <p role="alert">{uploadError}</p>}
+            </div>
+            <button
+              id="reviewbutton"
+              type="button"
+              className={!selectedDocument ? "disabled" : ""}
+              onClick={handleSubmit}
+              disabled={!selectedDocument || uploading}
+            >
+              {uploading ? "Uploading..." : "Submit"}
+            </button>
+          </div>
+        </div>
+      </div>
+      <button
+        id="toggleRightUploadDiv"
+        type="button"
+        className="actionupload"
+        onClick={toggleVisibility}
+      >
+        Upload document
+      </button>
     </>
-
   );
-};
-
+}
 
 export default UploadPdfDocument;
-

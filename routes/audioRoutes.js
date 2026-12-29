@@ -15,6 +15,7 @@ import {
 import i18n from "../i18n.js"
 import {
   uploadFile,
+  deleteFile,
   deleteSeveralAudios,
   getObjectSignedUrl,
 } from "../services/s3.js"
@@ -40,174 +41,164 @@ export default (app) => {
     requireRecordingAccess,
     upload.single("audio"),
     async (req, res) => {
+      let reservationAcquired = false
+      let recordingCommitted = false
+      let s3Key
+      let status = 200
+      let responseBody
+      let failureMessage = "Audio upload failed"
+
       try {
-        // console.log("📥 [audio] request received")
-
         if (!req.file) {
-          console.error("❌ [audio] No file in req.file")
-          return res.status(400).send("No audio file provided")
-        }
+          status = 400
+          responseBody = "No audio file provided"
+        } else if (req.user.type !== "admin" && req.file.size > 250000) {
+          status = 403
+          responseBody = { message: "out of capacity" }
+        } else {
+          const { buffer, mimetype, originalname } = req.file
+          const { scriptId, lang } = req.body
+          const shouldGenerateStressFeedback =
+            req.body.stress === undefined
+              ? stress
+              : req.body.stress === true || req.body.stress === "true"
+          const shouldGenerateVowelFeedback =
+            req.body.vowel === undefined
+              ? vowelQuality
+              : req.body.vowel === true || req.body.vowel === "true"
 
-     /*   console.log("📦 [audio] file received:", {
-          mimetype: req.file.mimetype,
-          size: req.file.size,
-          originalname: req.file.originalname,
-        })*/
-        if (req.user.type !== "admin" && req.file.size > 250000) {
-          return res.status(403).json({
-            message: "out of capacity",
-          })
-        }
+          let script
+          try {
+            script = await Script.findById(scriptId)
+          } catch (err) {
+            failureMessage = "Script lookup failed"
+            throw err
+          }
 
-        const { buffer, mimetype, originalname } = req.file
-        const { scriptId, lang } = req.body
-        const shouldGenerateStressFeedback =
-          req.body.stress === undefined
-            ? stress
-            : req.body.stress === true || req.body.stress === "true"
-        const shouldGenerateVowelFeedback =
-          req.body.vowel === undefined
-            ? vowelQuality
-            : req.body.vowel === true || req.body.vowel === "true"
-
-        // ================= SCRIPT LOAD =================
-        let script
-        try {
-          script = await Script.findById(scriptId)
           if (!script) {
-            // console.error("❌ [audio] Script not found:", scriptId);
-            return res.status(404).send("Script not found")
-          }
-        } catch (err) {
-          // console.error("❌ [audio] Script DB error:", err);
-          return res.status(500).send("Script lookup failed")
-        }
+            status = 404
+            responseBody = "Script not found"
+          } else {
+            const limit = await reserveRecording(req.user)
+            if (limit) {
+              status = 429
+              responseBody = { message: "recording limit reached", limit }
+            } else {
+              reservationAcquired = req.user.type !== "admin"
 
-        //  console.log("📄 [audio] script loaded:", script._id);
+              let transcriptionResult
+              try {
+                transcriptionResult = await transcribeAudio(
+                  buffer,
+                  mimetype,
+                  originalname,
+                )
+              } catch (err) {
+                failureMessage = "Transcription failed"
+                throw err
+              }
 
-        // ================= TRANSCRIPTION =================
-        const limit = await reserveRecording(req.user)
-        if (limit) {
-          return res.status(429).json({ message: "recording limit reached", limit })
-        }
+              const transcriptText = transcriptionResult.text
+              const feedback = generateFeedback(
+                lang,
+                compareWords(
+                  normalize(script.sentence).split(" "),
+                  normalize(transcriptText).split(" "),
+                ),
+                transcriptText,
+              )
 
-        let transcriptionResult
-        try {
-          transcriptionResult = await transcribeAudio(
-            buffer,
-            mimetype,
-            originalname,
-          )
-        } catch (err) {
-          //   console.error("❌ [audio] transcription failed:", err);
-          await releaseRecording(req.user)
-          return res.status(500).send("Transcription failed")
-        }
-       // console.log("transcriptionResult:", transcriptionResult)
-        const transcriptText = transcriptionResult.text
-        const wordsWithTimings = transcriptionResult.words
+              let wavBuffer
+              try {
+                wavBuffer = await convertWebmToWav(buffer)
+              } catch (err) {
+                failureMessage = "Audio conversion failed"
+                throw err
+              }
 
-        //      console.log("📝 [audio] transcript:", transcriptText)
+              s3Key = `audios/${req.user.id}/${Date.now()}-${originalname}`
+              try {
+                await uploadFile(buffer, s3Key, mimetype)
+              } catch (err) {
+                failureMessage = "Upload failed"
+                throw err
+              }
 
-        // ================= TEXT FEEDBACK =================
-        const feedback = generateFeedback(
-          lang,
-          compareWords(
-            normalize(script.sentence).split(" "),
-            normalize(transcriptText).split(" "),
-          ),
-          transcriptText,
-        )
+              const audioDoc = await new Audio({
+                _user: req.user.id,
+                _script: scriptId,
+                s3Key,
+                mimeType: mimetype,
+                transcript: transcriptText,
+                feedback,
+              }).save()
+              recordingCommitted = true
+              responseBody = audioDoc
 
-        // ================= STORAGE =================
-        const s3Key = `audios/${req.user.id}/${Date.now()}-${originalname}`
+              if (shouldGenerateStressFeedback) {
+                try {
+                  const stressFeedbackResult = await buildStressFeedback({
+                    wavBuffer,
+                    script,
+                    transcriptionResult,
+                    lang,
+                  })
+                  audioDoc.stressFeedback = stressFeedbackResult
+                  await audioDoc.save()
+                } catch (err) {
+                  console.error("❌ [audio] stress engine failed:", err)
+                }
+              }
 
-        try {
-          await uploadFile(buffer, s3Key, mimetype)
-        } catch (err) {
-          console.error("❌ [audio] S3 upload failed:", err)
-          return res.status(500).send("Upload failed")
-        }
+              if (shouldGenerateVowelFeedback) {
+                try {
+                  const vowelQualityFeedback = await analyzeVowelQuality({
+                    wavBuffer,
+                    transcriptionResult,
+                    script,
+                  })
+                  audioDoc.vowelQualityFeedback = vowelQualityFeedback
+                  await audioDoc.save()
+                } catch (err) {
+                  console.error("❌ [audio] vowel quality failed:", err)
+                }
+              }
 
-        //     console.log("☁️ [audio] uploaded to S3:", s3Key)
+              try {
+                await User.findByIdAndUpdate(req.user.id, {
+                  $inc: { numberOfRecordings: 1 },
+                })
+              } catch (err) {
+                console.error("Recording counter update failed:", err.name)
+              }
 
-        // ================= DB SAVE =================
-        const audioDoc = await new Audio({
-          _user: req.user.id,
-          _script: scriptId,
-          s3Key,
-          mimeType: mimetype,
-          transcript: transcriptText,
-          feedback,
-        }).save()
-
-        // ================= WAV CONVERSION =================
-        let wavBuffer
-        try {
-          wavBuffer = await convertWebmToWav(buffer)
-        } catch (err) {
-          console.error("❌ [audio] WAV conversion failed:", err)
-          return res.status(500).send("Audio conversion failed")
-        }
-
-        //   console.log("🔄 [audio] WAV conversion OK")
-
-        // ================= STRESS FEEDBACK =================
-        let stressFeedbackResult = []
-        if (shouldGenerateStressFeedback) {
-          try {
-            stressFeedbackResult = await buildStressFeedback({
-              wavBuffer,
-              script,
-              transcriptionResult,
-              lang,
-            })
-            /*console.log(
-              "🧠 [audio] stress feedback generated:",
-              stressFeedbackResult,
-            )*/
-
-            audioDoc.stressFeedback = stressFeedbackResult
-            await audioDoc.save()
-    //        console.log("🧠 [audio] stress analysis OK")
-          } catch (err) {
-            console.error("❌ [audio] stress engine failed:", err)
-          }
-        }
-
-        //   console.log("💾 [audio] saved to DB:", audioDoc._id)
-
-        // ================= vowel quality feedback =================
-        let vowelQualityFeedback = []
-        //if (shouldGenerateVowelFeedback && script.targetVowels && script.targetVowels.length > 0) {
-        if (shouldGenerateVowelFeedback) {
-          try {
-            vowelQualityFeedback = await analyzeVowelQuality({
-              wavBuffer,
-              transcriptionResult,
-              script,
-            })
-           /* console.log(
-              "🧠 [audio] vowel quality feedback generated:",
-              vowelQualityFeedback,
-            )*/
-            audioDoc.vowelQualityFeedback = vowelQualityFeedback
-            await audioDoc.save()
-           // console.log("🧠 [audio] vowel quality analysis OK")
-          } catch (err) {
-            console.error("❌ [audio] vowel quality failed:", err)
+              responseBody = audioDoc
+            }
           }
         }
-
-        await User.findByIdAndUpdate(req.user.id, {
-          $inc: { numberOfRecordings: 1 },
-        })
-
-        res.send(audioDoc)
       } catch (err) {
         console.error("🔥 [audio] UNHANDLED ERROR:", err)
-        res.status(500).send("Audio upload failed")
+        status = recordingCommitted ? 200 : 500
+        if (!recordingCommitted) responseBody = failureMessage
+      } finally {
+        if (s3Key && !recordingCommitted) {
+          try {
+            await deleteFile(s3Key)
+          } catch (err) {
+            console.error("Audio S3 cleanup failed:", err.name, s3Key)
+          }
+        }
+
+        if (reservationAcquired && !recordingCommitted) {
+          try {
+            await releaseRecording(req.user)
+          } catch (err) {
+            console.error("Recording reservation release failed:", err.name)
+          }
+        }
       }
+
+      res.status(status).send(responseBody)
     },
   )
 

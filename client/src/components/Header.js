@@ -12,6 +12,7 @@ import { IoDocumentsOutline } from "react-icons/io5"
 //import { MdOutlineSchool } from "react-icons/md"
 import { FaUsers } from "react-icons/fa"
 import { FaBookOpen } from "react-icons/fa6"
+import axios from "axios"
 
 import Logo from "./Logo"
 import Settings from "./Settings"
@@ -29,6 +30,15 @@ function Header() {
   }, )
   const isAdmin = auth && auth.type === "admin"
   const isGuest = auth && auth.type === "guest"
+
+  const handleLogout = async () => {
+    try {
+      await axios.post("/api/logout")
+      window.location.assign("/")
+    } catch (err) {
+      console.error("Logout failed:", err)
+    }
+  }
 
   const navItems = [
     {
@@ -122,9 +132,9 @@ function Header() {
             )
           })}
           {auth && (
-          <a className="button" href="/api/logout">
+          <button className="button" type="button" onClick={handleLogout} aria-label="Log out">
             <AiOutlineLogout style={{ color: "#7f5f87" }} />
-          </a>
+          </button>
         )}
         {!auth && (
           <a href="/auth/google">

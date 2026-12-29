@@ -22,6 +22,29 @@ import reduxThunk from 'redux-thunk';
 import App from './components/App';
 import reducers from './reducers';
 import axios from 'axios'
+
+let csrfToken
+let csrfTokenRequest
+
+axios.interceptors.request.use(async (config) => {
+    const method = (config.method || 'get').toLowerCase()
+    if (!['post', 'put', 'patch', 'delete'].includes(method)) return config
+
+    if (!csrfToken) {
+        csrfTokenRequest ||= axios
+            .get('/api/csrf-token')
+            .then((response) => response.data.token)
+            .finally(() => {
+                csrfTokenRequest = null
+            })
+        csrfToken = await csrfTokenRequest
+    }
+
+    config.headers = config.headers || {}
+    config.headers['X-CSRF-Token'] = csrfToken
+    return config
+})
+
 window.axios= axios;
 // in browser console
 //const survey = {title: 'essay survey', subject: 'give us feedback', recipients: 'isa.bidou@gmail.com', body: 'did you like our essay?'}

@@ -53,3 +53,21 @@ test("S3: users can delete only their own recordings", async (t) => {
     ["audios/mine"],
   );
 });
+
+test("failed S3 deletion keeps MongoDB records available for retry", async (t) => {
+  t.mock.method(Audio, "find", async () => [
+    { _id: MINE, _user: USER_ID, s3Key: "audios/mine" },
+  ]);
+  const remove = t.mock.method(Audio, "deleteMany", async () => ({ deletedCount: 1 }));
+  t.mock.method(S3Client.prototype, "send", async () => {
+    throw new Error("S3 unavailable");
+  });
+  t.mock.method(console, "error", () => {});
+
+  await request(buildApp(audioRoutes, "student"))
+    .delete(URL)
+    .send({ idsToDelete: [MINE] })
+    .expect(500);
+
+  assert.equal(remove.mock.callCount(), 0);
+});
