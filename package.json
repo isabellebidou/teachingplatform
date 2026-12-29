@@ -14,7 +14,8 @@
     "client": "npm run start --prefix client",
     "dev": "concurrently  \"npm run server\" \"npm run client\"",
     "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm install --legacy-peer-deps --prefix client && npm run build --prefix client",
-    "build": "cd client && npm install && npm run build"
+    "build": "cd client && npm install && npm run build",
+    "test": "NODE_ENV=production node --test test/security/*.test.js"
   },
   "author": "isabelle bidou",
   "license": "ISC",
@@ -46,5 +47,8 @@
     "stripe": "^11.3.0",
     "uuid": "^9.0.0",
     "xml2js": "^0.4.23"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
   }
 }

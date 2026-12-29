@@ -9,7 +9,7 @@ class RestrictedRoute extends Component {
       <Route
         {...rest}
         render={props =>
-            auth && auth.type === 'admin' ? (
+            auth === null ? null : auth && auth.type === 'admin' ? (
             <Component {...props} />
           ) : (
             <Redirect to="/" />
