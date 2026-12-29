@@ -27,7 +27,10 @@ Branch `chore/final-cleanup`, from `origin/main`. One commit per step, then a PR
 - Old seed rules, `EyePic.js`, `test-convert.js`, `ssh_test.txt`, `.gitmodules`, unused packages.
 
 ## 6. README
-- What the app does, setup, `.env.example` (names only), test commands, deployment.
+- Opens for someone who has never used the platform: what it is for, who it helps, what a learner can do.
+- Inviting but factual: only features that work today, nothing on hold. No emojis.
+- Then, briefly, for developers: setup, `.env.example` (names only), test commands, deployment.
+- Kept concise. You review the wording before the PR.
 
 ## Verify
 - `npm test` and `npm run test:limits` after each step; client build after steps 2 and 3.
