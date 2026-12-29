@@ -13,7 +13,7 @@ export default {
     awsRegion: process.env.AWS_REGION,
     awsSecretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
     bucketName: process.env.BUCKET_NAME,
-    openAIKey: process.env.OPENAI_KEY,
+    openaiKey: process.env.OPENAI_KEY,
     elevenLabsSpeechToTextKey: process.env.ELEVENLABS_SPEECH_TO_TEXT_KEY,
     elevenLabsSpeechToSpeechKey: process.env.ELEVENLABS_SPEECH_TO_SPEECH_KEY,
     elevenLabsTextToSpeechKey: process.env.ELEVENLABS_TEXT_TO_SPEECH_KEY,
