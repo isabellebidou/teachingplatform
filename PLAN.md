@@ -1,45 +1,36 @@
-# Plan: enforce limits on paid services on the server
+# Plan: final cleanups
 
-Scope: the rest of REVIEW.md S8. Branch `fix/usage-limits`, from `origin/main`.
+Branch `chore/final-cleanup`, from `origin/main`. One commit per step, then a PR when you say so.
 
-## Limits
-- Signed out: no paid services (sign-in is already required).
-- Guest, or any unknown type: 5 OpenAI requests per day, no recordings.
-- Student and teacher: 30 OpenAI requests per day; at most 10 recordings stored, and 10 uploads per day.
-- Admin: unlimited.
+## 1. Stress engine
+- Cause: without a part of speech, two-syllable words skip the exception lists, so correct "po-LITE" is marked wrong.
+- Fix in `determineStressRule`: check the exception lists before the first-syllable fallback.
+- Update the one outdated test (extra result fields); all 26 pass.
+- Run the engine tests from `npm test`, so CI covers them.
 
-## Commits, then a PR
-1. This plan.
-2. Code.
-3. Tests, each seen failing on the old code first.
-Then you test by hand, and I push and open the PR when you say so.
+## 2. Remove the legacy Stripe API flow (B12)
+- Billing routes, `/payment` and `/completion` screens, checkout forms, Stripe packages and keys.
+- Keep the pricing cards and your Stripe links.
 
-## Code
-- `models/User.js`: add `aiUsage { day, count }`; the day is the UTC date.
-- One new middleware for `/api/feedback` and `/api/exercice`: count the request before calling OpenAI, answer 429 at the limit.
-- Count in a single database update, so parallel requests cannot slip past.
-- Invalid text (400) does not count; a failed OpenAI call does.
-- `/api/audio`: refuse guests (403) before calling ElevenLabs; answer 429 when 10 are stored or 10 were sent today.
-- Stored recordings are counted from the database, so deleting one frees a slot (protects bucket storage).
-- A daily slot is reserved first and given back if transcription fails.
-- `models/User.js`: also add `recordingUsage { day, count }`.
-- Fix the 250 KB audio size check to use `type`, not `role` (B8), so admins are exempt.
-- Client: show "limit reached" on the feedback page; the recorder says which limit, in English and French.
-- Client: stop disabling upload from the old lifetime counter.
+## 3. Remove legacy readings and consultations (B6, B7, B13)
+- `/api/readings/pending`, the pending and own-readings lists, the "new reading" screen and `POST /api/readings`.
+- `models/Consultation.js`. Database records are left untouched.
 
-## Tests (`npm test`, database and paid services stubbed)
-- Each user type at and over its limit; paid service not called when refused.
-- The daily count starts again the next day.
+## 4. Small fixes
+- A failed audio conversion returns an error (B9); French stress feedback loads French (B10).
+- Stop logging new users' email and record (S12).
 
-## Added after the first round
-- `npm run test:limits`: separate end-to-end suite on a throwaway MongoDB, paid services faked. Not in `npm test` or CI.
-- Fix: temporary audio files get random names, so simultaneous uploads no longer collide. Regression test in `npm test`.
+## 5. Dead files and packages
+- Old seed rules, `EyePic.js`, `test-convert.js`, `ssh_test.txt`, `.gitmodules`, unused packages.
 
-## Status
-- Done: code, tests, both fixes above. Branches `fix/usage-limits` (PR #3) and `test/usage-limits`.
-- Open: a failed audio conversion still never answers the request (B9).
+## 6. README
+- What the app does, setup, `.env.example` (names only), test commands, deployment.
 
-## Know before merging
-- Deleting frees a storage slot, not a daily one.
-- Accepted gap: uploads sent at the very same moment can store more than 10 (19 from 9 stored). Unrealistic in use; the daily limit still holds.
-- Someone with several Google accounts gets the guest allowance on each; keep the spending limits on OpenAI and ElevenLabs.
+## Verify
+- `npm test` and `npm run test:limits` after each step; client build after steps 2 and 3.
+- By hand: home page payment links, admin screens, one recording with stress feedback.
+
+## Decisions for you
+- Do you still use the admin view of a user's readings and its PDF upload? Plan keeps them.
+- Exercise generation (B3, B4) is switched off: fix later, or remove? Plan leaves it.
+- The unused second stress analyser in `stress_engine/src/`: plan leaves it.
