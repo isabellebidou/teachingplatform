@@ -9,7 +9,7 @@ process.env.OPENAI_KEY = "test-openai-key";
 
 const { default: User } = await import("../../models/User.js");
 const { default: Script } = await import("../../models/Script.js");
-await import("../../models/Audio.js");
+const { default: Audio } = await import("../../models/Audio.js");
 const { default: feedbackRoutes } = await import("../../routes/feedbackRoutes.js");
 const { default: exerciceRoutes } = await import("../../routes/exerciceRoutes.js");
 const { default: audioRoutes } = await import("../../routes/audioRoutes.js");
@@ -23,24 +23,19 @@ const today = () => new Date().toISOString().slice(0, 10);
 // In-memory stand-in for one user record, for the filters the app uses.
 function fakeUser(t, record = {}) {
   t.mock.method(User, "updateOne", async (filter, update) => {
-    const { day, count } = record.aiUsage ?? {};
-    const dayFilter = filter["aiUsage.day"];
-    const countFilter = filter["aiUsage.count"];
-    const recordings = filter.numberOfRecordings;
-    const refused =
-      (dayFilter && day === dayFilter.$ne) ||
-      (countFilter && !(count < countFilter.$lt)) ||
-      (recordings && record.numberOfRecordings >= recordings.$not.$gte);
-    if (refused) return { modifiedCount: 0 };
+    for (const field of ["aiUsage", "recordingUsage"]) {
+      const day = filter[`${field}.day`];
+      const count = filter[`${field}.count`];
+      if (day && record[field]?.day === day.$ne) return { modifiedCount: 0 };
+      if (count && !(record[field]?.count < count.$lt)) return { modifiedCount: 0 };
 
-    if (update.aiUsage) record.aiUsage = { ...update.aiUsage };
-    if (update.$inc?.["aiUsage.count"]) record.aiUsage.count += 1;
-    if (update.$inc?.numberOfRecordings) {
-      record.numberOfRecordings =
-        (record.numberOfRecordings ?? 0) + update.$inc.numberOfRecordings;
+      if (update[field]) record[field] = { ...update[field] };
+      const step = update.$inc?.[`${field}.count`];
+      if (step) record[field].count += step;
     }
     return { modifiedCount: 1 };
   });
+  t.mock.method(User, "findByIdAndUpdate", async () => ({}));
   return record;
 }
 
@@ -96,8 +91,9 @@ const record = (type, bytes = 100) =>
     .timeout(5000);
 
 // Transcription is made to fail: enough to see whether it was called at all.
-function stubRecording(t) {
+function stubRecording(t, stored = 0) {
   t.mock.method(Script, "findById", async () => ({ sentence: "Hello." }));
+  t.mock.method(Audio, "countDocuments", async () => stored);
   t.mock.method(S3Client.prototype, "send", async () => ({}));
   return t.mock.method(globalThis, "fetch", async () => new Response("no", { status: 500 }));
 }
@@ -110,25 +106,41 @@ test("guests cannot send recordings", async (t) => {
   assert.equal(elevenLabs.mock.callCount(), 0);
 });
 
-test("students are refused their 11th recording", async (t) => {
-  fakeUser(t, { numberOfRecordings: 10 });
-  const elevenLabs = stubRecording(t);
-  await record("student").expect(429);
+test("students cannot store more than 10 recordings", async (t) => {
+  const user = fakeUser(t);
+  const elevenLabs = stubRecording(t, 10);
+  const res = await record("student").expect(429);
+  assert.equal(res.body.limit, "stored");
+  assert.equal(user.recordingUsage, undefined);
   assert.equal(elevenLabs.mock.callCount(), 0);
 });
 
-test("a failed transcription gives the recording slot back", async (t) => {
-  const user = fakeUser(t, { numberOfRecordings: 9 });
-  const elevenLabs = stubRecording(t);
+test("deleting frees a slot, whatever the old lifetime counter says", async (t) => {
+  fakeUser(t, { numberOfRecordings: 50 });
+  const elevenLabs = stubRecording(t, 9);
   await record("student").expect(500);
   assert.equal(elevenLabs.mock.callCount(), 1);
-  assert.equal(user.numberOfRecordings, 9);
 });
 
-test("the size limit applies to students but not to admins", async (t) => {
-  fakeUser(t, { numberOfRecordings: 50 });
-  const elevenLabs = stubRecording(t);
-  await record("student", 250001).expect(403);
+test("students are limited to 10 uploads a day, even after deleting", async (t) => {
+  fakeUser(t, { recordingUsage: { day: today(), count: 10 } });
+  const elevenLabs = stubRecording(t, 0);
+  const res = await record("student").expect(429);
+  assert.equal(res.body.limit, "daily");
+  assert.equal(elevenLabs.mock.callCount(), 0);
+});
+
+test("a failed transcription gives the daily slot back", async (t) => {
+  const user = fakeUser(t, { recordingUsage: { day: today(), count: 9 } });
+  stubRecording(t);
+  await record("student").expect(500);
+  assert.equal(user.recordingUsage.count, 9);
+});
+
+test("admins have no recording or size limit", async (t) => {
+  fakeUser(t, { recordingUsage: { day: today(), count: 50 } });
+  const elevenLabs = stubRecording(t, 50);
   await record("admin", 250001).expect(500);
+  await record("student", 250001).expect(403);
   assert.equal(elevenLabs.mock.callCount(), 1);
 });
