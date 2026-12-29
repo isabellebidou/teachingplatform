@@ -15,7 +15,7 @@
     "dev": "concurrently  \"npm run server\" \"npm run client\"",
     "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm install --legacy-peer-deps --prefix client && npm run build --prefix client",
     "build": "cd client && npm install && npm run build",
-    "test": "NODE_ENV=production node --test test/*/*.test.js",
+    "test": "NODE_ENV=production node --test test/*/*.test.js stress_engine/test/*.test.js",
     "test:limits": "NODE_ENV=production node --test --test-force-exit test-limits/*.test.js"
   },
   "author": "isabelle bidou",

@@ -146,6 +146,19 @@ function determineStressRule(word, syllables, partOfSpeech, stressOverrides) {
     }
   }
 
+  // Unknown part of speech: a listed exception still applies (e.g. "polite").
+  if (syllables.length === 2 && !["verb", "noun", "adjective"].includes(partOfSpeech)) {
+    const { verbs, nounsAdjectives } = STRESS_RULES.twoSyllable;
+    const rule = [verbs, nounsAdjectives].find((group) => group.exceptions.includes(normalized));
+
+    if (rule) {
+      return {
+        stress: rule.exceptionStress,
+        explanation: `${rule.explanation} ${rule.exceptionExplanation}`
+      };
+    }
+  }
+
   // ---------------------------------------------------------
   // 4. Three-syllable rules
   // ---------------------------------------------------------
