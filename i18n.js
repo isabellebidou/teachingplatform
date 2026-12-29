@@ -6,7 +6,7 @@ import frFeedback from "./locales/fr/feedback.json" with { type: "json" };
 import enExercise from "./locales/en/exercise.json" with { type: "json" };
 import frExercise from "./locales/fr/exercise.json" with { type: "json" };
 import enStressFeedback from "./locales/en/stressFeedBack.json" with { type: "json" };
-import frStressFeedback from "./locales/en/stressFeedBack.json" with { type: "json" };
+import frStressFeedback from "./locales/fr/stressFeedback.json" with { type: "json" };
 
 
 i18n

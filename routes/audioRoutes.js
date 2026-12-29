@@ -147,7 +147,7 @@ export default (app) => {
           wavBuffer = await convertWebmToWav(buffer)
         } catch (err) {
           console.error("❌ [audio] WAV conversion failed:", err)
-          return []
+          return res.status(500).send("Audio conversion failed")
         }
 
         //   console.log("🔄 [audio] WAV conversion OK")
