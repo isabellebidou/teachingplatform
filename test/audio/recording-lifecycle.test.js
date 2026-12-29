@@ -71,15 +71,15 @@ test("successful recording keeps its reserved daily slot", async (t) => {
   assert.equal(response.body.transcript, "Hello.");
 });
 
-test("conversion failure releases the daily slot before any storage write", async (t) => {
+test("conversion failure keeps the paid daily slot and writes nothing", async (t) => {
   const user = stubPipeline(t);
   const response = await upload("student", Buffer.from("not audio")).expect(500);
 
   assert.equal(response.text, "Audio conversion failed");
-  assert.equal(user.recordingUsage.count, 0);
+  assert.equal(user.recordingUsage.count, 1);
 });
 
-test("S3 upload failure attempts cleanup and releases the daily slot", async (t) => {
+test("S3 upload failure attempts cleanup and keeps the paid daily slot", async (t) => {
   const user = stubPipeline(t, {
     send: async (command) => {
       if (command instanceof PutObjectCommand) throw new Error("put failed");
@@ -89,10 +89,10 @@ test("S3 upload failure attempts cleanup and releases the daily slot", async (t)
 
   await upload().expect(500);
 
-  assert.equal(user.recordingUsage.count, 0);
+  assert.equal(user.recordingUsage.count, 1);
 });
 
-test("MongoDB save failure deletes the uploaded object and releases the slot", async (t) => {
+test("MongoDB save failure deletes the uploaded object and keeps the slot", async (t) => {
   const commands = [];
   const user = stubPipeline(t, {
     send: async (command) => {
@@ -111,10 +111,10 @@ test("MongoDB save failure deletes the uploaded object and releases the slot", a
     DeleteObjectCommand,
   ]);
   assert.equal(commands[0].input.Key, commands[1].input.Key);
-  assert.equal(user.recordingUsage.count, 0);
+  assert.equal(user.recordingUsage.count, 1);
 });
 
-test("S3 cleanup failure does not hide the failed upload or retain its quota", async (t) => {
+test("S3 cleanup failure does not hide the failed upload", async (t) => {
   const user = stubPipeline(t, {
     send: async (command) => {
       if (command instanceof PutObjectCommand) throw new Error("put failed");
@@ -124,5 +124,29 @@ test("S3 cleanup failure does not hide the failed upload or retain its quota", a
 
   await upload().expect(500);
 
+  assert.equal(user.recordingUsage.count, 1);
+});
+
+test("transcription failure releases the daily slot", async (t) => {
+  const user = stubPipeline(t);
+  t.mock.method(globalThis, "fetch", async () => new Response("down", { status: 500 }));
+
+  const response = await upload().expect(500);
+
+  assert.equal(response.text, "Transcription failed");
   assert.equal(user.recordingUsage.count, 0);
+});
+
+test("the storage key ignores the uploaded file name", async (t) => {
+  stubPipeline(t);
+
+  const response = await request(buildApp(audioRoutes, "student"))
+    .post("/api/audio")
+    .field("scriptId", USER_ID)
+    .field("stress", "false")
+    .attach("audio", webm, `${"a".repeat(1200)}.webm`)
+    .timeout(10000)
+    .expect(200);
+
+  assert.match(response.body.s3Key, new RegExp(`^audios/${USER_ID}/[0-9a-f-]{36}$`));
 });
