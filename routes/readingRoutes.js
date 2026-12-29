@@ -88,7 +88,7 @@ export default (app) => {
 
  
   
-  app.post("/api/pdf_document_upload", requireLogin, upload.single("document"), async (req, res) => {
+  app.post("/api/pdf_document_upload", requireLogin, requireAdminAccess, upload.single("document"), async (req, res) => {
     log(req.file.originalname+" from api/pdf_document_upload")
 
     const pdfPath = 'pdf/' + req.user.id + '/' + req.file.originalname;
@@ -107,7 +107,7 @@ export default (app) => {
         }
 
   });
-  app.post("/api/document_upload", requireLogin, upload.single("document"), async (req, res) => {
+  app.post("/api/document_upload", requireLogin, requireAdminAccess, upload.single("document"), async (req, res) => {
     log(req.file)
 
     const reading = await Reading.findById(req.body.readingId);
