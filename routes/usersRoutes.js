@@ -7,39 +7,7 @@ export default (app) => {
 
   app.get("/api/users_all", requireLogin, requireAdminAccess, async (req, res) => {
     try {
-      const users = await User.aggregate([
-        {
-          $lookup: {
-            from: "readings",
-            let: { userId: "$_id" },
-            pipeline: [
-              {
-                $match: {
-                  $expr: { $eq: ["$_user", "$$userId"] },
-                },
-              },
-            ],
-            as: "readings",
-          },
-        },
-        {
-          $addFields: {
-            hasUnattendedFeedback: {
-              $size: {
-                $filter: {
-                  input: "$readings",
-                  cond: { $eq: ["$$this.dateCompleted", null] },
-                },
-              },
-            },
-          },
-        },
-        {
-          $sort: {
-            hasUnattendedReading: -1,
-          },
-        },
-      ]);
+      const users = await User.find();
 
       res.send(users);
 

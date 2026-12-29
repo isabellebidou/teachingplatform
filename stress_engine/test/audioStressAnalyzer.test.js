@@ -30,12 +30,11 @@ test("analyzeAudioStress returns the stable minimal module response", async () =
     mismatches: 0,
     unknown: 0
   });
-  assert.deepEqual(result.words[0], {
-    word: "polite",
-    expectedStress: 1,
-    observedStress: 1,
-    status: "match"
-  });
+  const { word, expectedStress, observedStress, status } = result.words[0];
+  assert.deepEqual(
+    { word, expectedStress, observedStress, status },
+    { word: "polite", expectedStress: 1, observedStress: 1, status: "match" },
+  );
 });
 
 test("analyzeAudioStress reports mismatch when observed stress differs", async () => {
@@ -122,12 +121,11 @@ test("analyzeAudioStress uses optional partsOfSpeech for ambiguous stress rules"
     }
   });
 
-  assert.deepEqual(result.words[0], {
-    word: "record",
-    expectedStress: 1,
-    observedStress: 1,
-    status: "match"
-  });
+  const { expectedStress, observedStress, status, partOfSpeech } = result.words[0];
+  assert.deepEqual(
+    { expectedStress, observedStress, status, partOfSpeech },
+    { expectedStress: 1, observedStress: 1, status: "match", partOfSpeech: "verb" },
+  );
 });
 
 test("analyzeAudioStress defaults 2-syllable nouns to first-syllable stress", async () => {

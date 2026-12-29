@@ -162,8 +162,8 @@ function StarReview({ auth }) {
   );
 };
 
-function mapStateToProps({ auth, readings }) {
+function mapStateToProps({ auth }) {
 
-  return { auth, readings };
+  return { auth };
 }
 export default connect(mapStateToProps, {})(StarReview);

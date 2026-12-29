@@ -27,16 +27,6 @@ export function uploadFile(fileBuffer, fileName, mimetype) {
     }
     return s3Client.send(new PutObjectCommand(uploadParams));
 }
-export function deleteSeveral(array) {
-    if (Array.isArray(array)) {
-        array.forEach(element => {
-            const fn1 = "eyepics/" +element.picPath + '_resized'
-            const fn2 = "eyepics/" +element.picPath + '_raw'
-            deleteFile(fn1)
-            deleteFile(fn2)
-        });
-    }
-}
 export function deleteSeveralAudios(array) {
     if (Array.isArray(array)) {
         array.forEach(element => {

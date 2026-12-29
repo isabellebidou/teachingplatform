@@ -26,7 +26,6 @@ const __dirname = path.dirname(__filename);
 // ------------------- Import models -------------------
 import "./models/User.js";
 import "./models/UserData.js";
-import "./models/Reading.js";
 import "./models/Document.js";
 import "./models/Faq.js";
 import "./models/Article.js";
@@ -40,7 +39,6 @@ import "./models/Theme.js";
 import "./models/Level.js";
 import "./models/Exercise.js";
 import "./models/Video.js"; 
-import "./models/Consultation.js";
 
 // ------------------- Import services -------------------
 import "./services/passport.js";
@@ -50,8 +48,7 @@ import "./services/elevenLabsTranscription.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
-import billingRoutes from "./routes/billingRoutes.js";
-import readingRoutes from "./routes/readingRoutes.js";
+import documentRoutes from "./routes/documentRoutes.js";
 import userDataRoutes from "./routes/userDataRoutes.js";
 import usersRoutes from "./routes/usersRoutes.js";
 import faqRoutes from "./routes/faqRoutes.js";
@@ -99,8 +96,7 @@ app.use(passport.session());
   healthRoutes,
   feedbackRoutes,
   authRoutes,
-  billingRoutes,
-  readingRoutes,
+  documentRoutes,
   userDataRoutes,
   usersRoutes,
   faqRoutes,

@@ -4,8 +4,6 @@ import store from "./../components/store";
 import {
   FETCH_USER,
   FETCH_USERS,
-  SELECT_USER,
-  FETCH_READINGS,
   FETCH_LINKS,
   FETCH_USER_DATA,
   FETCH_COOKIE_VALUE,
@@ -50,23 +48,10 @@ export const fetchUsers = () => async (dispatch) => {
   const res = await axios.get("/api/users_all");
   dispatch({ type: FETCH_USERS, payload: res.data });
 };
-export const selectUser = (id) => (dispatch) => {
-  dispatch({ type: SELECT_USER, payload: id });
-};
 export const fetchUserData = () => async (dispatch) => {
   const res = await axios.get("/api/user_data");
   dispatch({ type: FETCH_USER_DATA, payload: res.data });
 };
-export const submitReading = (values, history) => async (dispatch) => {
-  await axios.post("/api/readings", values);
-  history.push("/readings");
-}
-
-export const handleToken = (token) => async (dispatch) => {
-  const res = await axios.post("/api/stripe", token);
-  dispatch({ type: FETCH_USER, payload: res.data });
-};
-
 export const submitLink = (values, history) => async (dispatch) => {
   const res = await axios.post("/api/links", values);
   history.push("/");
@@ -74,17 +59,13 @@ export const submitLink = (values, history) => async (dispatch) => {
 };
 export const submitUserData = (values, history) => async (dispatch) => {
   const res = await axios.post("/api/userdata", values);
-  history.push("/readings");
+  history.push("/userdata");
   dispatch({ type: FETCH_USER_DATA, payload: res.data });
 };
 export const submitUserDataEdit = (values, history) => async (dispatch) => {
   const res = await axios.post("/api/userdata/edit", values);
   history.push("/userdata");
   dispatch({ type: FETCH_USER_DATA, payload: res.data });
-};
-export const fetchReadings = () => async (dispatch) => {
-  const res = await axios.get("/api/readings");
-  dispatch({ type: FETCH_READINGS, payload: res.data });
 };
 export const fetchUserAudios = () => async (dispatch) => {
   const res = await axios.get("/api/user_audios");
