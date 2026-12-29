@@ -29,7 +29,11 @@ Branch `chore/final-cleanup`, from `origin/main`. One commit per step, then a PR
 ## 6. README
 - Opens for someone who has never used the platform: what it is for, who it helps, what a learner can do.
 - Inviting but factual: only features that work today, nothing on hold. No emojis.
-- Then, briefly, for developers: setup, `.env.example` (names only), test commands, deployment.
+- Then, for developers, the basics to run the app:
+  - Needed: Node 22, MongoDB, ffmpeg, Google OAuth, S3, OpenAI and ElevenLabs keys.
+  - Install (server and `client/`), configure, seed, `npm run dev`, ports, how to make yourself admin.
+  - Test commands and production settings.
+- Local runs read `config/dev.js` (not a `.env` file): add `config/dev.example.js` with names only.
 - Kept concise. You review the wording before the PR.
 
 ## Verify
