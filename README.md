@@ -4,7 +4,7 @@ Knowing the grammar is one thing. Being understood when you speak is another.
 
 Izzy Speak English is a practice platform for people who need English that works out loud: professionals preparing meetings, presentations and interviews, and students preparing oral exams. It was designed by an English teacher and developer based in Paris, and it sits alongside one-to-one coaching and corporate workshops.
 
-[Visit the platform](https://teachingplatform-production-0545.up.railway.app/) (in English and French)
+[Visit the platform](https://izzyspeakenglish.com/) (in English and French)
 
 ## What you can do
 
