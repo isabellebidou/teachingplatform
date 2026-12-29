@@ -14,42 +14,6 @@ export default (app) => {
   const Reading = mongoose.model('readings');
   const Document = mongoose.model('documents');
 
-  const sendTestEmail = () => {
-    return new Promise((resolve, reject) => {
-
-      var transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          type: 'OAuth2',
-          user: 'isa.bidou@gmail.com',
-          pass: keys.nodemailer,
-          clientId: keys.googleClientID,
-          clientSecret: keys.googleClientSecret,
-          refreshToken: keys.refreshToken
-        },
-        from: 'isa.bidou@gmail.com',
-      })
-
-      const mail_option = {
-        from: 'isa.bidou@gmai.com',
-        to: 'isa.bidou@gmai.com',
-        subject: 'new reading booked !',
-        text: 'a reading was booked'
-
-      }
-      transporter.sendMail(mail_option, (error, info) => {
-        if (error) {
-          //logError(error)
-          return reject({ message: `an error has occured` })
-        }
-        return resolve({ message: `email sent successfully` })
-
-      })
-
-    })
-
-  }
-
   const sendNewReadingEmail = (offer, user, order) => {
     return new Promise((resolve, reject) => {
       var transporter = nodemailer.createTransport({
@@ -78,16 +42,6 @@ export default (app) => {
     })
   
   }
-  app.get("/api/testemail", (req, res) => {
-
-    sendTestEmail()
-      .then(response => res.send(response.message))
-      .catch(error => res.status(500).send(error.message))
-
-  })
-
- 
-  
   app.post("/api/pdf_document_upload", requireLogin, requireAdminAccess, upload.single("document"), async (req, res) => {
     log(req.file.originalname+" from api/pdf_document_upload")
 
