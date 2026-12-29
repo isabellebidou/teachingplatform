@@ -15,7 +15,7 @@
     "dev": "concurrently  \"npm run server\" \"npm run client\"",
     "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm install --legacy-peer-deps --prefix client && npm run build --prefix client",
     "build": "cd client && npm install && npm run build",
-    "test": "NODE_ENV=production node --test test/security/*.test.js"
+    "test": "NODE_ENV=production node --test test/*/*.test.js"
   },
   "author": "isabelle bidou",
   "license": "ISC",

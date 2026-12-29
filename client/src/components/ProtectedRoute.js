@@ -9,7 +9,7 @@ class ProtectedRoute extends Component {
       <Route
         {...rest}
         render={props =>
-          auth ? (
+          auth === null ? null : auth ? (
             <Component {...props} />
           ) : (
             <Redirect to="/" />

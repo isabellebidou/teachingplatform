@@ -59,7 +59,7 @@ function App({ fetchUser, fetchCookieValue }) {
         <Header />
 
         <Route exact path="/" component={Landing} />
-        <Route path="/api/feedback" component={Feedback} />
+        <ProtectedRoute path="/api/feedback" component={Feedback} />
         <Route path="/payment" component={Payment} />
         <Route exact path="/completion" component={Completion} />
         <Route path ="/articles/:slug" component={ArticlePage} />
