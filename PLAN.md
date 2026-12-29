@@ -31,7 +31,15 @@ Then you test by hand, and I push and open the PR when you say so.
 - Each user type at and over its limit; paid service not called when refused.
 - The daily count starts again the next day.
 
+## Added after the first round
+- `npm run test:limits`: separate end-to-end suite on a throwaway MongoDB, paid services faked. Not in `npm test` or CI.
+- Fix: temporary audio files get random names, so simultaneous uploads no longer collide. Regression test in `npm test`.
+
+## Status
+- Done: code, tests, both fixes above. Branches `fix/usage-limits` (PR #3) and `test/usage-limits`.
+- Open: a failed audio conversion still never answers the request (B9).
+
 ## Know before merging
 - Deleting frees a storage slot, not a daily one.
-- Uploads sent at the very same moment could store a few over 10; the daily limit caps this.
+- Accepted gap: uploads sent at the very same moment can store more than 10 (19 from 9 stored). Unrealistic in use; the daily limit still holds.
 - Someone with several Google accounts gets the guest allowance on each; keep the spending limits on OpenAI and ElevenLabs.
