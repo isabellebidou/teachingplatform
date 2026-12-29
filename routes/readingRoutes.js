@@ -123,18 +123,6 @@ export default (app) => {
     }
 
   });
-  app.get("/api/download_pdf/:path", requireLogin, async (req, res) => {
-    try {
-
-      const url = await getObjectSignedUrl(req.params.path);
-      log(url)
-      res.send(url)
-    } catch (error) {
-      error(error);
-      res.status(500).send("An error occurred while downloading the PDF.");
-    }
-  });
-
   app.get("/api/readings/pending", requireLogin, async (req, res) => {
     try {
       const readings = await Reading.find({ dateCompleted: null }).aggregate([
