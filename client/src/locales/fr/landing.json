@@ -4,7 +4,7 @@
   "h1Title": "Izzy Speak English",
 
   "h2Features": "Fonctionnalités de l'application",
-  "pFeatures": "Cette web app vous permet de sélectionner des règles de grammaire, de générer des exercices ciblés et d’enregistrer de courts extraits audio pour obtenir un retour sur votre prononciation. Veuillez noter que le site est actuellement en cours de développement et de test, et que seules certaines fonctionnalités sont disponibles pour le moment.",
+  "pFeatures": "Cette web app vous permet de pratiquer des règles de grammaire avec de courts exercices et d’enregistrer des extraits audio pour obtenir un retour sur votre prononciation. Veuillez noter que le site est actuellement en cours de développement et de test, et que seules certaines fonctionnalités sont disponibles pour le moment.",
   "h2AudioFeedback": "🎤 Retour sur la prononciation",
   "pAudioFeedback": "Les utilisateurs peuvent enregistrer une courte phrase orale. Le système analyse la prononciation et fournit un retour pour aider à améliorer l’expression orale.",
 
@@ -12,7 +12,7 @@
   "pSpellingFeedback": "Les utilisateurs peuvent rédiger et soumettre un court texte. Le système vérifie les fautes d’orthographe et fournit un retour pour aider à les corriger.",
 
   "h2GrammarPractice": "📘 Pratique de la grammaire",
-  "pGrammarPractice": "Les utilisateurs peuvent choisir un point de grammaire. Le système génère un exercice à trous de niveau A1. Un retour est fourni pour aider à progresser.",
+  "pGrammarPractice": "Les utilisateurs choisissent un point de grammaire, lisent la règle et complètent un exercice à trous. Ils obtiennent un score et voient les bonnes réponses pour progresser.",
 
   "h2Reviews": "Avis",
   "btnLeaveReview": "Laisser un avis",
