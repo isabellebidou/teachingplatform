@@ -1,10 +1,11 @@
 import mongoose from "mongoose"
 import requireLogin from "../middlewares/requireLogin.js"
+import requireAdminAccess from "../middlewares/requireAdminAccess.js"
 import { logError as error, log } from "../services/utils.js"
 
 export default (app) => {
   const GrammarTopic = mongoose.model("GrammarTopic")
-  app.put("/api/grammarTopics/:id", async (req, res) => {
+  app.put("/api/grammarTopics/:id", requireLogin, requireAdminAccess, async (req, res) => {
     /*console.log("PUT HIT")
     console.log(req.params.id)
     console.log("BODY:")
