@@ -1,6 +1,7 @@
 import keys from "../config/keys.js";
 import OpenAI from "openai";
 import requireLogin from "../middlewares/requireLogin.js";
+import { limitAiRequests } from "../middlewares/usageLimits.js";
 
 const MAX_TEXT_LENGTH = 2000;
 
@@ -11,7 +12,7 @@ export default (app) => {
     openai = new OpenAI({ apiKey: keys.openaiKey });
   }
 
-  app.post("/api/feedback", requireLogin, async (req, res) => {
+  const validate = (req, res, next) => {
     const { text } = req.body;
 
     if (typeof text !== "string" || !text.trim() || text.length > MAX_TEXT_LENGTH) {
@@ -22,7 +23,11 @@ export default (app) => {
       console.error("Writing feedback: OpenAI key is not configured");
       return res.status(503).json({ error: "Feedback unavailable" });
     }
+    next();
+  };
 
+  app.post("/api/feedback", requireLogin, validate, limitAiRequests, async (req, res) => {
+    const { text } = req.body;
     const language = req.user.language === "fr" ? "french" : "english";
 
     const systemMessage = `

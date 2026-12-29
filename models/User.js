@@ -9,6 +9,7 @@ const userSchema = new Schema({
   avatar: String,
   numberOfDocuments: { type: Number, default: 0 },
   numberOfRecordings: { type: Number, default: 0 },
+  aiUsage: { day: String, count: Number },
   type: { type: String, default: "guest" },
   email: String,
   hasReviews: { type: Boolean, default: false },

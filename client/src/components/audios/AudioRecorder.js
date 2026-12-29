@@ -91,6 +91,9 @@ export default function AudioRecorder({ onUploadSuccess, script }) {
       if (onUploadSuccess) onUploadSuccess()
     } catch (err) {
       console.error("Upload failed", err)
+      if (err.response?.status === 429) {
+        alert(t("excededNumberOfReRecordingWarning"))
+      }
     } finally {
       setUploading(false)
     }

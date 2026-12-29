@@ -5,6 +5,7 @@ import keys from "../config/keys.js"
 import OpenAI from "openai"
 import mongoose from "mongoose"
 import requireLogin from "../middlewares/requireLogin.js"
+import { limitAiRequests } from "../middlewares/usageLimits.js"
 import i18n from "../i18n.js"
 import fs from "fs/promises"
 
@@ -17,13 +18,14 @@ export default (app) => {
 } else {
   console.error("❌ Missing OpenAI key (keys or env)");
 }
-  app.post("/api/exercice", requireLogin, async (req, res) => {
+  const requireTopic = (req, res, next) =>
+    req.body.selectedTopic ? next() : res.status(400).json({ error: "No topic provided" })
+
+  app.post("/api/exercice", requireLogin, requireTopic, limitAiRequests, async (req, res) => {
     const { selectedTopic } = req.body
     const Theme = mongoose.model("Theme")
     const lang = req.user.language || "en"
     const t = i18n.getFixedT(lang)
-    if (!selectedTopic)
-      return res.status(400).json({ error: "No topic provided" })
     const topicName = selectedTopic.name?.[lang] || selectedTopic.name?.en
     const topicRule = selectedTopic.rule?.[lang] || selectedTopic.rule?.en
 
