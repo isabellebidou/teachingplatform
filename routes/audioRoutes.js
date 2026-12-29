@@ -7,6 +7,11 @@ import { analyzeAudioStress } from "../stress_engine/index.js"
 import { safeAnalyzeAudioStress } from "../stress_engine/safe.js"
 import { buildStressRequest } from "../services/buildStressRequest.js"
 import upload from "../config/audioUpload.js"
+import {
+  requireRecordingAccess,
+  reserveRecording,
+  releaseRecording,
+} from "../middlewares/usageLimits.js"
 import i18n from "../i18n.js"
 import {
   uploadFile,
@@ -32,6 +37,7 @@ export default (app) => {
   app.post(
     "/api/audio",
     requireLogin,
+    requireRecordingAccess,
     upload.single("audio"),
     async (req, res) => {
       try {
@@ -47,7 +53,7 @@ export default (app) => {
           size: req.file.size,
           originalname: req.file.originalname,
         })*/
-        if (req.user.role !== "admin" && req.file.size > 250000) {
+        if (req.user.type !== "admin" && req.file.size > 250000) {
           return res.status(403).json({
             message: "out of capacity",
           })
@@ -80,6 +86,11 @@ export default (app) => {
         //  console.log("📄 [audio] script loaded:", script._id);
 
         // ================= TRANSCRIPTION =================
+        const limit = await reserveRecording(req.user)
+        if (limit) {
+          return res.status(429).json({ message: "recording limit reached", limit })
+        }
+
         let transcriptionResult
         try {
           transcriptionResult = await transcribeAudio(
@@ -89,6 +100,7 @@ export default (app) => {
           )
         } catch (err) {
           //   console.error("❌ [audio] transcription failed:", err);
+          await releaseRecording(req.user)
           return res.status(500).send("Transcription failed")
         }
        // console.log("transcriptionResult:", transcriptionResult)

@@ -11,7 +11,8 @@ const { default: feedbackRoutes } = await import("../../routes/feedbackRoutes.js
 
 const URL = "/api/feedback";
 const reply = (text) => ({ output: [{ content: [{ text }] }] });
-const app = () => buildApp(feedbackRoutes, "student");
+// admin has no usage limit, so these tests need no database
+const app = () => buildApp(feedbackRoutes, "admin");
 
 test("B2: production config exposes the OpenAI key as openaiKey", () => {
   assert.equal(keys.openaiKey, "test-openai-key");

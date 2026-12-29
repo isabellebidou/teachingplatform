@@ -11,6 +11,7 @@ export default function AudioRecorder({ onUploadSuccess, script }) {
   const [audioURL, setAudioURL] = useState(null)
   const [audioBlob, setAudioBlob] = useState(null)
   const [uploading, setUploading] = useState(false)
+  const [limit, setLimit] = useState(null)
   const [durationInSeconds, setDurationInSeconds] = useState(0)
   const { t, i18n } = useTranslation("audio")
   const lang = i18n.language.startsWith("fr") ? "fr" : "en"
@@ -81,6 +82,7 @@ export default function AudioRecorder({ onUploadSuccess, script }) {
 
     try {
       setUploading(true)
+      setLimit(null)
       await axios.post("/api/audio", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       })
@@ -91,6 +93,9 @@ export default function AudioRecorder({ onUploadSuccess, script }) {
       if (onUploadSuccess) onUploadSuccess()
     } catch (err) {
       console.error("Upload failed", err)
+      if (err.response?.status === 429) {
+        setLimit(err.response.data.limit)
+      }
     } finally {
       setUploading(false)
     }
@@ -132,7 +137,6 @@ export default function AudioRecorder({ onUploadSuccess, script }) {
             onClick={uploadAudio}
             disabled={
               auth.type === "guest" ||
-              (auth.type !== "admin" && auth.numberOfRecordings >= 10) ||
               (auth.type !== "admin" && durationInSeconds > MAX_UPLOAD_DURATION)
                 ? true
                 : uploading
@@ -144,8 +148,15 @@ export default function AudioRecorder({ onUploadSuccess, script }) {
           {durationInSeconds > MAX_UPLOAD_DURATION && auth.type !== "admin" && (
             <span className="smallWarning"> {t("longFileWarning")}</span>
           )}
-          {auth.numberOfRecordings >= 10 && auth.type !== "admin" && (
-            <span className="smallWarning"> {t("excededNumberOfReRecordingWarning")}</span>
+          {limit && (
+            <span className="smallWarning">
+              {" "}
+              {t(
+                limit === "daily"
+                  ? "dailyRecordingLimitWarning"
+                  : "excededNumberOfReRecordingWarning",
+              )}
+            </span>
           )}
           {auth.type === "guest" && (
             <span className="smallWarning"> {t("limitedRightsWarning")}</span>

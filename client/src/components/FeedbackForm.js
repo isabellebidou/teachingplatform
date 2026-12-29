@@ -18,7 +18,12 @@ const Feedback = () => {
       setFeedback(res.data);
     } catch (err) {
       console.error("Error submitting feedback:", err);
-      setFeedback({ suggestion: "Failed to get feedback." });
+      setFeedback({
+        suggestion:
+          err.response?.status === 429
+            ? "Daily limit reached. Please try again tomorrow."
+            : "Failed to get feedback.",
+      });
     } finally {
       setLoading(false);
     }
