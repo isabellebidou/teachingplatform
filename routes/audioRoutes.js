@@ -199,14 +199,6 @@ export default (app) => {
     },
   )
 
-  function findAudiosKeys(ids) {
-    return new Promise((resolve, reject) => {
-      Audio.find({ _id: { $in: ids } }, { s3Key: 1 }).exec((err, docs) => {
-        if (err) reject(err)
-        else resolve(docs)
-      })
-    })
-  }
   async function buildStressFeedback({
     wavBuffer,
     script,
@@ -308,21 +300,29 @@ export default (app) => {
 
     return response.json()
   }
-  app.delete("/api/user_audios/delete", async (req, res) => {
-    const idsToDelete = req.body.idsToDelete.map((id) =>
-      mongoose.Types.ObjectId(id),
-    )
+  app.delete("/api/user_audios/delete", requireLogin, async (req, res) => {
+    const { idsToDelete } = req.body
+    const isId = (id) => typeof id === "string" && /^[a-f\d]{24}$/i.test(id)
+
+    if (!Array.isArray(idsToDelete) || !idsToDelete.length || !idsToDelete.every(isId)) {
+      return res.status(400).send({ error: "invalid id list" })
+    }
 
     try {
-      const s3Keys = await findAudiosKeys(idsToDelete)
+      const owned = await Audio.find(
+        { _id: { $in: idsToDelete }, _user: req.user.id },
+        { s3Key: 1 },
+      )
 
-      await deleteSeveralAudios(s3Keys)
-      const result = await Audio.deleteMany({ _id: { $in: idsToDelete } })
+      await deleteSeveralAudios(owned)
+      const result = await Audio.deleteMany({
+        _id: { $in: owned.map((audio) => audio._id) },
+      })
 
       res.send(result)
     } catch (err) {
-      log(err)
-      res.send("Failed to delete audios")
+      error(err)
+      res.status(500).send("Failed to delete audios")
     }
   })
 
