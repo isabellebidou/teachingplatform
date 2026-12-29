@@ -11,8 +11,6 @@ import Footer from "./Footer";
 import MobileMenu from "./MobileMenu";
 import Landing from "./Landing";
 import Feedback from "./FeedbackForm";
-import Payment from "./Payment";
-import Completion from "./Completion";
 import UserDashboard from "./UserDashboard";
 import UserBoard from "./UserBoard";
 import UserDocuments from "./UserDocuments";
@@ -60,8 +58,6 @@ function App({ fetchUser, fetchCookieValue }) {
 
         <Route exact path="/" component={Landing} />
         <ProtectedRoute path="/api/feedback" component={Feedback} />
-        <Route path="/payment" component={Payment} />
-        <Route exact path="/completion" component={Completion} />
         <Route path ="/articles/:slug" component={ArticlePage} />
         <ProtectedRoute exact path="/dashboard" component={UserDashboard} />
         <ProtectedRoute exact path="/board" component={UserBoard} />

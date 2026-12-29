@@ -50,7 +50,6 @@ import "./services/elevenLabsTranscription.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
-import billingRoutes from "./routes/billingRoutes.js";
 import readingRoutes from "./routes/readingRoutes.js";
 import userDataRoutes from "./routes/userDataRoutes.js";
 import usersRoutes from "./routes/usersRoutes.js";
@@ -99,7 +98,6 @@ app.use(passport.session());
   healthRoutes,
   feedbackRoutes,
   authRoutes,
-  billingRoutes,
   readingRoutes,
   userDataRoutes,
   usersRoutes,

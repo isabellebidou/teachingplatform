@@ -62,11 +62,6 @@ export const submitReading = (values, history) => async (dispatch) => {
   history.push("/readings");
 }
 
-export const handleToken = (token) => async (dispatch) => {
-  const res = await axios.post("/api/stripe", token);
-  dispatch({ type: FETCH_USER, payload: res.data });
-};
-
 export const submitLink = (values, history) => async (dispatch) => {
   const res = await axios.post("/api/links", values);
   history.push("/");
