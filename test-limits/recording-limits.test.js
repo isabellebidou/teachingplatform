@@ -96,7 +96,6 @@ describe("recording limits", () => {
     { todo: "known gap: the stored count is read before the recording is saved" },
     async (t) => {
       h.fakePaidServices(t);
-      h.uniqueTimestamps(t);
       const user = await h.newUser({ type: "student" });
       await seed(user, 9);
       await h.statuses(Array.from({ length: 10 }, () => h.record(user)));

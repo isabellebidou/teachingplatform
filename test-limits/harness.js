@@ -77,13 +77,6 @@ export const newUser = (fields = {}) => User.create({ type: "guest", ...fields }
 export const reload = (user) => User.findById(user.id);
 export const stored = (user) => Audio.countDocuments({ _user: user.id });
 
-// services/convertWebmToWav.js names temporary files by the millisecond, so two
-// uploads in the same millisecond collide. Give each call its own value.
-export function uniqueTimestamps(t) {
-  let now = Date.now();
-  t.mock.method(Date, "now", () => (now += 1));
-}
-
 // A request that never gets an answer must fail the test, not stall the run.
 const as = (test, user) =>
   (user ? test.set("x-user", user.id) : test).timeout(20000);

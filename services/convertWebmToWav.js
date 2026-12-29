@@ -1,4 +1,5 @@
 import { execFile } from "child_process";
+import { randomUUID } from "crypto";
 import ffmpegPath from "ffmpeg-static";
 import fs from "fs";
 import os from "os";
@@ -6,8 +7,9 @@ import path from "path";
 
 export function convertWebmToWav(buffer) {
   return new Promise((resolve, reject) => {
-    const inputPath = path.join(os.tmpdir(), `input-${Date.now()}.webm`);
-    const outputPath = path.join(os.tmpdir(), `output-${Date.now()}.wav`);
+    const id = randomUUID(); // uploads can arrive in the same millisecond
+    const inputPath = path.join(os.tmpdir(), `input-${id}.webm`);
+    const outputPath = path.join(os.tmpdir(), `output-${id}.wav`);
 
     fs.writeFileSync(inputPath, buffer);
 
