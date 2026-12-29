@@ -167,7 +167,7 @@ class UserDataFormNew extends Component {
       try {
         await axios.post("/api/userdata/", this.state).then((response) => {
           // handle success
-          this.props.history.push("/readings");
+          this.props.history.push("/userdata");
         });
       } catch (error) {
         logError(error);
@@ -233,7 +233,7 @@ class UserDataFormNew extends Component {
 
 
 
-        <Link to="/readings" className="actionupload button">
+        <Link to="/userdata" className="actionupload button">
           cancel
         </Link>
         <button type="submit" className="actionupload button rightbutton" onClick={() => {

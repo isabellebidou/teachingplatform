@@ -340,7 +340,7 @@ class UserDataFormEdit extends Component {
 
 
               <p key={63} >
-                <Link to="/readings" className="actionupload button">
+                <Link to="/userdata" className="actionupload button">
                   cancel
                 </Link>
                 <button className="actionupload button rightbutton"

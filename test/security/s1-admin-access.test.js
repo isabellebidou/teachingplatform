@@ -7,7 +7,7 @@ const { default: User } = await import("../../models/User.js");
 const { default: usersRoutes } = await import("../../routes/usersRoutes.js");
 
 test("S1: only admins reach admin routes", async (t) => {
-  const list = t.mock.method(User, "aggregate", async () => []);
+  const list = t.mock.method(User, "find", async () => []);
   const update = t.mock.method(User, "findByIdAndUpdate", async () => ({}));
 
   await request(buildApp(usersRoutes)).get("/api/users_all").expect(401);

@@ -5,7 +5,6 @@ export default {
     mongoURI: process.env.MONGO_URI,
     cookieKey: process.env.COOKIE_KEY,
     redirectDomain: process.env.REDIRECT_DOMAIN,
-    nodemailer: process.env.NODEMAILER,
     callBack: process.env.CALLBACK,
     accessKeyId: process.env.ACCESS_KEY_ID,
     awsRegion: process.env.AWS_REGION,
