@@ -2,6 +2,7 @@ import mongoose from'mongoose';
 import nodemailer from'nodemailer';
 import keys from '../config/keys.js';
 import requireLogin from'../middlewares/requireLogin.js';
+import requireAdminAccess from '../middlewares/requireAdminAccess.js';
 import { uploadFile, getObjectSignedUrl } from '../services/s3.js';
 import upload from "../config/audioUpload.js";
 import {log} from "../services/utils.js";
@@ -157,7 +158,7 @@ export default (app) => {
     res.send(readings);
 
   })
-  app.get("/api/readings/:id", requireLogin, async (req, res) => {
+  app.get("/api/readings/:id", requireLogin, requireAdminAccess, async (req, res) => {
     const readings = await Reading.find({ _user: req.params.id });
     const readingPromises = readings.map(async (reading) => {
       // const path = await getObjectSignedUrl( video.videoPath );

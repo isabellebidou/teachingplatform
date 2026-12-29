@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import requireLogin from "../middlewares/requireLogin.js";
+import requireAdminAccess from "../middlewares/requireAdminAccess.js";
 
 export default (app) => {
   const UserData = mongoose.model("userdata");
@@ -13,7 +14,7 @@ export default (app) => {
     }
   });
 
-  app.get("/api/user_data/:id", requireLogin, async (req, res) => {
+  app.get("/api/user_data/:id", requireLogin, requireAdminAccess, async (req, res) => {
     try {
       const userData = await UserData.find({ _user: req.params.id });
       res.send(userData);
@@ -22,7 +23,7 @@ export default (app) => {
     }
   });
 
-  app.get("/api/user_data/name/:id", requireLogin, async (req, res) => {
+  app.get("/api/user_data/name/:id", requireLogin, requireAdminAccess, async (req, res) => {
     try {
       const userDataName = await UserData.findOne(
         { _user: req.params.id },
