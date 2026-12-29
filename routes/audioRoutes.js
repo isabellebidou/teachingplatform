@@ -13,6 +13,7 @@ import {
   releaseRecording,
 } from "../middlewares/usageLimits.js"
 import i18n from "../i18n.js"
+import { randomUUID } from "node:crypto"
 import {
   uploadFile,
   deleteFile,
@@ -42,6 +43,7 @@ export default (app) => {
     upload.single("audio"),
     async (req, res) => {
       let reservationAcquired = false
+      let transcriptionPaid = false
       let recordingCommitted = false
       let s3Key
       let status = 200
@@ -97,6 +99,7 @@ export default (app) => {
                 failureMessage = "Transcription failed"
                 throw err
               }
+              transcriptionPaid = true
 
               const transcriptText = transcriptionResult.text
               const feedback = generateFeedback(
@@ -116,7 +119,7 @@ export default (app) => {
                 throw err
               }
 
-              s3Key = `audios/${req.user.id}/${Date.now()}-${originalname}`
+              s3Key = `audios/${req.user.id}/${randomUUID()}`
               try {
                 await uploadFile(buffer, s3Key, mimetype)
               } catch (err) {
@@ -189,7 +192,7 @@ export default (app) => {
           }
         }
 
-        if (reservationAcquired && !recordingCommitted) {
+        if (reservationAcquired && !transcriptionPaid) {
           try {
             await releaseRecording(req.user)
           } catch (err) {
