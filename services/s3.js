@@ -27,13 +27,13 @@ export function uploadFile(fileBuffer, fileName, mimetype) {
     }
     return s3Client.send(new PutObjectCommand(uploadParams));
 }
-export function deleteSeveralAudios(array) {
-    if (Array.isArray(array)) {
-        array.forEach(element => {
-           // const fn1 = element.s3Key;
-            log("deleteSeveralAudios  from s3 service "+element.s3Key)
-            deleteFile(element.s3Key)
-        });
+export async function deleteSeveralAudios(array) {
+    if (!Array.isArray(array)) return
+
+    for (const element of array) {
+        if (!element.s3Key) continue
+        log("deleteSeveralAudios from s3 service " + element.s3Key)
+        await deleteFile(element.s3Key)
     }
 }
 export async function _deleteSeveralAudios(audioRefs) {

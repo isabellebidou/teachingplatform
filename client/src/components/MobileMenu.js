@@ -13,6 +13,7 @@ import { AiOutlineHome } from "react-icons/ai"
 import { FaBookOpen } from "react-icons/fa6"
 import { useLocation } from "react-router-dom"
 import $ from "jquery"
+import axios from "axios"
 
 function MobileMenu() {
   const auth = useSelector((state) => state.auth)
@@ -20,6 +21,14 @@ function MobileMenu() {
     $("#mobilemenu").slideToggle()
   }
   const location = useLocation()
+  const handleLogout = async () => {
+    try {
+      await axios.post("/api/logout")
+      window.location.assign("/")
+    } catch (err) {
+      console.error("Logout failed:", err)
+    }
+  }
 const renderMobileMenu = () => {
   const isAdmin = auth && auth.type === "admin"
   const isGuest = auth && auth.type === "guest"
@@ -97,15 +106,17 @@ const renderMobileMenu = () => {
 
       {auth && (
         <li className="mobilemenuli button">
-          <a
+          <button
             className="menubutton btnMenuMobile"
-            href="/api/logout"
+            type="button"
+            onClick={handleLogout}
+            aria-label="Log out"
           >
             <AiOutlineLogout
               className="mobileMenuIcon"
               style={{ color: "#7f5f87" }}
             />
-          </a>
+          </button>
         </li>
       )}
     </ul>

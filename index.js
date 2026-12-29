@@ -5,6 +5,7 @@ import passport from "passport";
 import keys from "./config/keys.js"; // must use export default
 import bodyParser from "body-parser";
 import enforce from "express-sslify";
+import requireCsrf from "./middlewares/requireCsrf.js";
 
 import path from "path";
 import { fileURLToPath } from "url";
@@ -83,6 +84,8 @@ app.use(
     name: "session",
     maxAge: 30 * 24 * 60 * 60 * 1000,
     keys: [keys.cookieKey],
+    httpOnly: true,
+    sameSite: "lax",
     secure: isProduction,
   })
 );
@@ -90,6 +93,7 @@ app.use(
 // ------------------- Passport -------------------
 app.use(passport.initialize());
 app.use(passport.session());
+app.use(requireCsrf);
 
 // ------------------- Mount routes -------------------
 [

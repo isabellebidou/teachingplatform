@@ -17,16 +17,23 @@ test("B9: a failed audio conversion returns an error", async (t) => {
     return this;
   });
   t.mock.method(User, "updateOne", async () => ({ modifiedCount: 1 }));
-  t.mock.method(S3Client.prototype, "send", async () => ({}));
+  const s3 = t.mock.method(S3Client.prototype, "send", async () => ({}));
+  const save = t.mock.method(Audio.prototype, "save", async function () {
+    return this;
+  });
   t.mock.method(globalThis, "fetch", async () => Response.json({ text: "Hello", words: [] }));
   t.mock.method(console, "error", () => {});
 
-  await request(buildApp(audioRoutes, "admin"))
+  const response = await request(buildApp(audioRoutes, "admin"))
     .post("/api/audio")
     .field("scriptId", USER_ID)
     .attach("audio", Buffer.from("not audio"), "recording.webm")
     .timeout(5000)
     .expect(500);
+
+  assert.equal(response.text, "Audio conversion failed");
+  assert.equal(save.mock.callCount(), 0);
+  assert.equal(s3.mock.callCount(), 0);
 });
 
 test("B10: French stress feedback is in French", () => {
