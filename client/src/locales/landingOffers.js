@@ -74,7 +74,7 @@ export const OFFERS = [
     type: "pilot",
     price: 405,
     stripePriceId: "price_1Tea1hKDbU4dI5jkTg96d48c",
-    paymentLink: "https://buy.stripe.com/test_9B68wQ7Tp2Z78L6h0u3ks06",
+    paymentLink: "https://buy.stripe.com/8x27sMflR43b8L6bGa3ks0e",
     titleEn: "6-sessions In-Person Coaching Pilot Program",
     titleFr: "Programme pilote de coaching en présentiel (6 séances)",
     description: "6 x 90-minute in-person coaching sessions",

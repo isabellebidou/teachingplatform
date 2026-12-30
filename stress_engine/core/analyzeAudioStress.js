@@ -35,7 +35,7 @@ const STRESS_RULES = {
       { suffix: "tion", stress: -2 },
       { suffix: "sion", stress: -2 },
       { suffix: "ic", stress: -2 },
-      { suffix: "ity", stress: -2 }
+      { suffix: "ity", stress: -3 }
     ],
 
     explanation:

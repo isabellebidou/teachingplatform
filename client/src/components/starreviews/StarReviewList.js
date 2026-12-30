@@ -36,8 +36,7 @@ function StarReviewList() {
                             <div className="" key={review._id}>
                                 <div className="itemp photoThumbnail">
                                     <div>
-                                        {Array(review.number)
-                                            .fill()
+                                        {Array.from({ length: Math.min(Math.max(Math.floor(review.number) || 0, 0), 5) })
                                             .map((_, index) =>
 
                                                 <AiFillStar

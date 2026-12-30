@@ -183,7 +183,7 @@ test("analyzeAudioStress applies noun adjective exceptions", async () => {
 });
 
 test("analyzeAudioStress lets suffix rules override part of speech defaults", async () => {
-  const audioBase64 = makeWav([0.12, 0.85, 0.2, 0.15]).toString("base64");
+  const audioBase64 = makeWav([0.85, 0.12, 0.2, 0.15]).toString("base64");
   const result = await analyzeAudioStress({
     expectedText: "ability",
     audioBase64,
@@ -196,8 +196,8 @@ test("analyzeAudioStress lets suffix rules override part of speech defaults", as
     }
   });
 
-  assert.equal(result.words[0].expectedStress, 2);
-  assert.equal(result.words[0].observedStress, 1);
+  assert.equal(result.words[0].expectedStress, 1);
+  assert.equal(result.words[0].observedStress, 0);
   assert.equal(result.words[0].status, "mismatch");
 });
 
@@ -324,20 +324,20 @@ test("analyzeAudioStress accepts runtime stress override additions", async () =>
 });
 
 test("analyzeAudioStress accepts runtime stress override removals", async () => {
-  const audioBase64 = makeWav([0.12, 0.9, 0.18]).toString("base64");
+  const audioBase64 = makeWav([0.9, 0.12]).toString("base64");
   const result = await analyzeAudioStress({
-    expectedText: "quality",
+    expectedText: "police",
     audioBase64,
     elevenLabs: {
-      text: "quality",
-      words: [{ text: "quality", start: 0, end: 0.6 }]
+      text: "police",
+      words: [{ text: "police", start: 0, end: 0.4 }]
     },
     stressOverrides: {
-      quality: null
+      police: null
     }
   });
 
-  assert.equal(result.words[0].expectedStress, 1);
+  assert.equal(result.words[0].expectedStress, 0);
   assert.equal(result.words[0].status, "match");
 });
 
