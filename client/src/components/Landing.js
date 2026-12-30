@@ -15,6 +15,7 @@ import { OFFERS } from "../locales/landingOffers"
 import CollapsibleFieldset from "./CollapsibleFieldset"
 import VideoPlayer from "./VideoPlayer" 
 import Chatbot from "./Chatbot"
+import { CONSENT_COOKIE, loadAnalytics } from "../utils/analytics"
 
 const Landing = () => {
   const dispatch = useDispatch()
@@ -34,6 +35,7 @@ const Landing = () => {
   }, [dispatch])
 
   const handleAccept = () => {
+    loadAnalytics()
     dispatch(updateCookieAcceptance(true))
     dispatch(fetchCookieValue())
   }
@@ -361,7 +363,7 @@ const Landing = () => {
       <CookieConsent
         location="bottom"
         buttonText="ok"
-        cookieName="TeachingPlatformCookieConsent"
+        cookieName={CONSENT_COOKIE}
         style={{ background: "#2B373B" }}
         buttonStyle={{ color: "#4e503b", fontSize: "13px" }}
         expires={150}

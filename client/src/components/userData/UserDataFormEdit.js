@@ -157,6 +157,7 @@ class UserDataFormEdit extends Component {
   }
   async handleClick() {
     await axios.post("/api/userdata/edit", this.state);
+    this.props.history.push("/userdata");
   }
 
 
@@ -344,7 +345,9 @@ class UserDataFormEdit extends Component {
                   cancel
                 </Link>
                 <button className="actionupload button rightbutton"
-                  onClick={() => {
+                  onClick={(e) => {
+                    // a native submit would put every field in the URL
+                    e.preventDefault();
                     this.handleClick();
                   }}
                   type="submit"

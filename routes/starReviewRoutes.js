@@ -19,6 +19,10 @@ export default (app) => {
     try {
       const { name, number, comment } = req.body;
 
+      if (!Number.isInteger(number) || number < 1 || number > 5) {
+        return res.status(400).json({ error: "Rating must be 1 to 5 stars" });
+      }
+
       const starreview = new StarReview({
         name,
         number,

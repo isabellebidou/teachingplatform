@@ -22,6 +22,9 @@ import reduxThunk from 'redux-thunk';
 import App from './components/App';
 import reducers from './reducers';
 import axios from 'axios'
+import { hasConsent, loadAnalytics } from './utils/analytics'
+
+if (hasConsent()) loadAnalytics()
 
 let csrfToken
 let csrfTokenRequest
